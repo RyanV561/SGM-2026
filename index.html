@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revive MD — SGM 2026 Live</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;color:#1a1a1a;background:#eeecea;line-height:1.45}
+.shell{max-width:1600px;margin:0 auto;padding:12px}
+.hdr{background:#111;color:#fff;border-radius:10px;padding:12px 20px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.hdr h1{font-size:15px;font-weight:700;letter-spacing:-0.01em}
+.hdr .sub{font-size:10px;color:#777;margin-top:2px}
+.hdr-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hp{font-size:10px;font-weight:600;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,.1);color:#ccc}
+.hp.bad{background:#c0392b;color:#fff}.hp.warn{background:#d68910;color:#fff}.hp.ok{background:#1e8449;color:#fff}
+.sync-bar{font-size:10px;color:#888;display:flex;align-items:center;gap:6px}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#27ae60;flex-shrink:0}
+.sync-dot.syncing{background:#d68910;animation:pulse 1s infinite}
+.sync-dot.error{background:#c0392b}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.nav{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;margin-bottom:8px}
+.nb{padding:8px 4px;font-size:10px;font-weight:700;border:none;background:#fff;cursor:pointer;color:#666;border-radius:7px;transition:all .15s;text-align:center;border-bottom:3px solid transparent;white-space:nowrap}
+.nb.active{background:#111;color:#fff;border-bottom-color:#111}
+.nb.p1b{border-bottom:3px solid #2471a3}.nb.p2b{border-bottom:3px solid #7d3c98}
+.nb.p3b{border-bottom:3px solid #1e8449}.nb.p4b{border-bottom:3px solid #ca6f1e}
+.nb.p1b.active,.nb.p2b.active,.nb.p3b.active,.nb.p4b.active{background:#111;color:#fff}
+.nbcnt{display:inline-block;background:#c0392b;color:#fff;font-size:8px;border-radius:8px;padding:1px 4px;margin-left:2px;vertical-align:middle}
+.nb.active .nbcnt{background:rgba(255,255,255,.3)}
+.tab{display:none}.tab.active{display:block}
+.card{background:#fff;border:0.5px solid #ddd;border-radius:10px;padding:14px 18px;margin-bottom:8px}
+.slbl{font-size:9px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#999;margin-bottom:10px;padding-bottom:5px;border-bottom:.5px solid #eee}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+.mc{background:#f7f7f5;border-radius:7px;padding:11px 13px}
+.mc .l{font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#aaa;margin-bottom:2px}
+.mc .v{font-size:19px;font-weight:700;letter-spacing:-.03em;line-height:1}
+.mc .s{font-size:10px;color:#ccc;margin-top:2px}
+.mc.red .v{color:#c0392b}.mc.green .v{color:#27ae60}.mc.amber .v{color:#ca6f1e}.mc.blue .v{color:#2471a3}.mc.purple .v{color:#7d3c98}
+.b{display:inline-block;font-size:8px;font-weight:700;padding:2px 6px;border-radius:10px;letter-spacing:.04em;text-transform:uppercase}
+.br{background:#fadbd8;color:#922b21}.ba{background:#fef9e7;color:#9a7d0a}.bg{background:#d5f5e3;color:#1e8449}
+.bbl{background:#d6eaf8;color:#1a5276}.bgy{background:#e8e8e4;color:#555}.bpu{background:#e8daef;color:#6c3483}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{text-align:left;padding:5px 7px;font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#999;border-bottom:.5px solid #ddd;white-space:nowrap;background:#fdfdfc}
+td{padding:5px 7px;border-bottom:.5px solid #f2f2ef;vertical-align:middle}
+tr:hover td{background:#fafaf8}
+tr.tot{font-weight:700;border-top:1px solid #ccc;background:#f7f7f5!important}
+.ei{background:#f7f7f5;border:.5px solid #ddd;border-radius:4px;padding:3px 5px;width:88px;font-size:11px;font-family:inherit;color:#1a1a1a;transition:border-color .15s}
+.ei:focus{outline:none;border-color:#111;background:#fff}
+.ei.saving{border-color:#d68910;background:#fffdf0}
+.ei.saved{border-color:#27ae60;background:#f0fdf4}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+.ch{display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:7px 0;border-bottom:.5px solid #eee;user-select:none}
+.ch .chl{font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#888}
+.ch .arr{font-size:12px;color:#ccc;transition:transform .2s}
+.ch.open .arr{transform:rotate(180deg)}
+.cb{display:none;padding-top:10px}.cb.open{display:block}
+.phdr{border-radius:10px;padding:14px 18px;margin-bottom:8px;color:#fff}
+.ph1{background:linear-gradient(135deg,#1a5276,#2980b9)}.ph2{background:linear-gradient(135deg,#4a235a,#8e44ad)}
+.ph3{background:linear-gradient(135deg,#1e8449,#27ae60)}.ph4{background:linear-gradient(135deg,#784212,#e67e22)}
+.phdr h2{font-size:15px;font-weight:700;margin-bottom:2px}.phdr .ps{font-size:10px;opacity:.8}
+.pg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.pc{background:#fff;border:.5px solid #ddd;border-radius:10px;padding:12px;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.pc:hover{border-color:#aaa;transform:translateY(-1px)}
+.pc::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%}
+.pc.c1::before{background:#2980b9}.pc.c2::before{background:#8e44ad}.pc.c3::before{background:#27ae60}.pc.c4::before{background:#e67e22}
+.pc .pn{font-size:9px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#aaa;margin-bottom:4px;padding-left:6px}
+.pc .pt{font-size:10px;color:#ccc;margin-bottom:5px;padding-left:6px}
+.pc .pa{font-size:16px;font-weight:700;letter-spacing:-.02em;padding-left:6px;margin-bottom:4px}
+.pc .po{font-size:10px;color:#ccc;padding-left:6px;margin-top:4px}
+.rg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rc{border-radius:10px;padding:12px;border:.5px solid}
+.rc.crit{border-color:#f5c6cb;background:#fdf7f7;border-left:3px solid #c0392b}
+.rc.hi{border-color:#fcebd0;background:#fffdf6;border-left:3px solid #ca6f1e}
+.fc{border-radius:10px;padding:14px;margin-bottom:7px;border:.5px solid}
+.fc.crit{border-color:#f5c6cb;background:#fdf7f7;border-left:3px solid #c0392b}
+.fc.hi{border-color:#fcebd0;background:#fffdf6;border-left:3px solid #ca6f1e}
+.fc.done{opacity:.45;border-left:3px solid #27ae60;background:#f7f7f5;border-color:#ddd}
+.fh{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:7px}
+.fn4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:7px}
+.fn .fl{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#ccc;margin-bottom:1px}
+.fn .fv{font-size:12px;font-weight:700}.fn .fv.red{color:#c0392b}
+.enab{margin-top:7px;padding-top:7px;border-top:.5px solid #eee}
+.enr{display:flex;align-items:flex-start;gap:5px;margin-bottom:3px;font-size:10px;color:#777}
+.arow{display:grid;grid-template-columns:20px 1fr 75px 80px 70px 55px;gap:6px;align-items:start;padding:6px 0;border-bottom:.5px solid #f2f2ef}
+.arow:last-child{border-bottom:none}
+.oci{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:7px;font-weight:700;background:#d6eaf8;color:#1a5276;flex-shrink:0}
+.sp{font-size:8px;padding:2px 5px;border-radius:10px;font-weight:700;white-space:nowrap}
+.sp-o{background:#d6eaf8;color:#1a5276}.sp-d{background:#d5f5e3;color:#1e8449}.sp-ov{background:#fadbd8;color:#922b21}.sp-p{background:#fef9e7;color:#9a7d0a}
+.srcb{font-size:8px;padding:2px 4px;border-radius:3px;background:#f0efec;color:#888;white-space:nowrap}
+.stabs{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.stb{padding:5px 10px;font-size:10px;font-weight:700;border:.5px solid #ddd;border-radius:6px;background:transparent;cursor:pointer;color:#666;font-family:inherit}
+.stb.active{background:#111;color:#fff;border-color:#111}
+.sbody{display:none}.sbody.active{display:block}
+.oit{width:100%;border-collapse:collapse;font-size:11px}
+.oit th{text-align:left;padding:5px 7px;font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#999;border-bottom:.5px solid #ddd;white-space:nowrap;background:#fdfdfc}
+.oit td{padding:5px 7px;border-bottom:.5px solid #f2f2ef;vertical-align:top}
+.oit tr:hover td{background:#fafaf8}
+.ptag{font-size:8px;padding:2px 5px;border-radius:10px;white-space:nowrap;display:inline-block}
+.pt1{background:#d6eaf8;color:#1a5276}.pt2{background:#e8daef;color:#6c3483}.pt3{background:#d5f5e3;color:#1e8449}.pt4{background:#fef9e7;color:#9a7d0a}
+.aibox{background:#f7f7f5;border-radius:8px;padding:13px;margin-bottom:12px}
+.aibox textarea{width:100%;height:85px;font-size:11px;border:.5px solid #ddd;border-radius:6px;padding:7px;background:#fff;resize:vertical;font-family:inherit}
+.aibox textarea:focus{outline:none;border-color:#111}
+.pbtn{margin-top:6px;padding:6px 14px;font-size:11px;font-weight:700;border:none;border-radius:6px;background:#111;color:#fff;cursor:pointer;font-family:inherit}
+.pbtn:disabled{opacity:.4;cursor:not-allowed}
+.warnbox{background:#fef9e7;border:.5px solid #fcebd0;border-radius:6px;padding:8px;font-size:10px;margin-top:6px}
+.cntbar{display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap}
+.cc{padding:6px 11px;border-radius:6px;font-size:10px;font-weight:700}
+.ccr{background:#fadbd8;color:#922b21}.cca{background:#fef9e7;color:#9a7d0a}.ccg{background:#e8e8e4;color:#555}
+.rbtn{font-size:9px;padding:3px 8px;border:.5px solid #ddd;border-radius:5px;background:transparent;cursor:pointer;color:#777;font-family:inherit}
+.rbtn:hover{background:#d5f5e3;color:#1e8449;border-color:#a9dfbf}
+.donesec{margin-top:8px;padding-top:6px;border-top:.5px solid #eee}
+.ctog{font-size:10px;color:#ccc;cursor:pointer;padding:4px 0;display:flex;align-items:center;gap:3px}
+.fbar{display:flex;gap:7px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.fbar select{font-size:10px;border:.5px solid #ddd;border-radius:5px;padding:4px 7px;background:#fff;font-family:inherit}
+.fbar .fl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#bbb}
+.new-tag{font-size:8px;padding:2px 5px;border-radius:10px;background:#d6eaf8;color:#1a5276;margin-right:3px}
+.kc{border:.5px solid #ddd;border-radius:7px;padding:10px}
+.kc .kl{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#bbb;margin-bottom:2px}
+.kc .kv{font-size:13px;font-weight:700;margin-bottom:1px}
+.kc .kt{font-size:9px;color:#bbb}
+.kc.ok .kv{color:#27ae60}.kc.warn .kv{color:#ca6f1e}.kc.bad .kv{color:#c0392b}
+.cell-g{background:#f0fdf4!important;color:#1e8449;font-weight:700}
+.cell-r{background:#fdf2f3!important;color:#c0392b;font-weight:700}
+.cell-a{background:#fffdf0!important;color:#9a7d0a;font-weight:700}
+.lyc{color:#ccc}
+.loading-overlay{position:fixed;inset:0;background:rgba(17,17,17,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;color:#fff}
+.loading-overlay h2{font-size:18px;font-weight:700;margin-bottom:8px}
+.loading-overlay p{font-size:12px;color:#aaa;margin-bottom:20px}
+.spinner{width:32px;height:32px;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.config-box{background:#1a1a1a;border-radius:10px;padding:20px;max-width:480px;width:90%;text-align:center}
+.config-box input{width:100%;font-size:12px;padding:8px 10px;border-radius:6px;border:.5px solid #444;background:#111;color:#fff;font-family:inherit;margin:10px 0}
+.config-box input:focus{outline:none;border-color:#fff}
+.config-btn{padding:8px 20px;font-size:12px;font-weight:700;border:none;border-radius:6px;background:#fff;color:#111;cursor:pointer;font-family:inherit}
+@media(max-width:1100px){.nav{grid-template-columns:repeat(5,1fr)}.g4,.pg{grid-template-columns:repeat(2,1fr)}.rg{grid-template-columns:1fr}}
+@media(max-width:640px){.g4,.pg,.g3,.g2{grid-template-columns:1fr}.nav{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loading">
+  <div class="config-box" id="config-box" style="display:none">
+    <h2 style="font-size:16px;margin-bottom:6px">Connect to Google Sheet</h2>
+    <p style="font-size:11px;color:#aaa;margin-bottom:12px">Paste your Apps Script Web App URL below</p>
+    <input type="text" id="url-input" placeholder="https://script.google.com/macros/s/.../exec">
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:4px">
+      <button class="config-btn" onclick="saveUrl()">Connect →</button>
+      <button class="config-btn" style="background:#333;color:#fff" onclick="useOffline()">Use Offline</button>
+    </div>
+  </div>
+  <div id="loading-msg" style="text-align:center">
+    <div class="spinner" style="margin:0 auto 16px"></div>
+    <h2>Revive MD SGM 2026</h2>
+    <p id="load-status">Connecting to Google Sheet...</p>
+  </div>
+</div>
+
+<div class="shell" style="display:none" id="app">
+<div class="hdr">
+  <div>
+    <h1>Revive MD — 2026 Strategic Growth Model</h1>
+    <div class="sub">v7.5 · April 20, 2026 · Must-Hit $20,427,941 · Stretch $23,035,123 · YOY +58.9%</div>
+  </div>
+  <div class="hdr-right">
+    <span class="hp bad" id="hp-gap">YTD Gap: —</span>
+    <span class="hp warn" id="hp-khan">Khan: —</span>
+    <span class="hp" id="hp-flags">— Flags</span>
+    <div class="sync-bar">
+      <div class="sync-dot" id="sync-dot"></div>
+      <span id="sync-label">Live · Google Sheets</span>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nb active" onclick="goTab('t0')">Overview</button>
+  <button class="nb" onclick="goTab('t1')">Live Data Hub</button>
+  <button class="nb p1b" onclick="goTab('tp1')">P1 · DTC</button>
+  <button class="nb p2b" onclick="goTab('tp2')">P2 · Dr. Khan</button>
+  <button class="nb p3b" onclick="goTab('tp3')">P3 · Innovation</button>
+  <button class="nb p4b" onclick="goTab('tp4')">P4 · FDM</button>
+  <button class="nb" onclick="goTab('t2')">Flags &amp; Gaps</button>
+  <button class="nb" id="tn3" onclick="goTab('t3')">Action Items</button>
+  <button class="nb" id="tn4" onclick="goTab('t4')">Open Items</button>
+</div>
+
+<!-- TAB 0 -->
+<div class="tab active" id="t0">
+  <div class="card"><div class="slbl">YTD Performance — Through April 2026 (29% elapsed · Pace $6,019,193)</div><div class="g4" id="t0m"></div></div>
+  <div class="card"><div class="slbl">Strategic Pillars — Click for full detail</div><div class="pg" id="t0p"></div></div>
+  <div class="card"><div class="slbl">Top Risk Alerts</div><div class="rg" id="t0r"></div></div>
+  <div style="font-size:10px;color:#bbb;margin-top:4px" id="t0-footer">Source: Revive MD SGM 2026 v7.5 · Last synced: —</div>
+</div>
+
+<!-- TAB 1 -->
+<div class="tab" id="t1">
+  <div class="card">
+    <div class="ch open" onclick="tColl(this)"><span class="chl">A — 2026 Revenue by Customer / Channel (from Google Sheet · all edits save automatically)</span><span class="arr">▾</span></div>
+    <div class="cb open">
+      <div class="fbar">
+        <span class="fl">View</span>
+        <select id="kv-mode" onchange="renderKPITbl()"><option value="ytd">All Months</option><option value="single">Single Month</option></select>
+        <select id="kv-mo" onchange="renderKPITbl()">
+          <option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option>
+          <option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option>
+          <option value="8">September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option>
+        </select>
+        <span class="fl">Filter</span>
+        <select id="kv-grp" onchange="renderKPITbl()"><option value="all">All Channels</option><option value="b2b">B2B</option><option value="dtc">DTC / Amazon</option></select>
+        <button class="rbtn" onclick="syncAll()" style="margin-left:auto">⟳ Sync Sheet</button>
+      </div>
+      <div style="overflow-x:auto"><table id="kpi-tbl"></table></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch" onclick="tColl(this)"><span class="chl">B — DTC Monthly Revenue Model (Ad Spend · Forecast · Actual · MER · all editable)</span><span class="arr">▾</span></div>
+    <div class="cb" style="overflow-x:auto"><table id="dtc-tbl"></table></div>
+  </div>
+  <div class="card">
+    <div class="ch" onclick="tColl(this)"><span class="chl">C — Amazon Monthly Model (Forecast · Actual · Ad Budget · TACoS · all editable)</span><span class="arr">▾</span></div>
+    <div class="cb" style="overflow-x:auto"><table id="amz-tbl"></table></div>
+  </div>
+  <div class="card">
+    <div class="ch" onclick="tColl(this)"><span class="chl">D — Dr. Khan Innovation Tracker (May 15 Launch)</span><span class="arr">▾</span></div>
+    <div class="cb" style="overflow-x:auto"><table id="khan-tbl"></table></div>
+  </div>
+  <div class="card">
+    <div class="ch" onclick="tColl(this)"><span class="chl">E — DTC KPI Dashboard</span><span class="arr">▾</span></div>
+    <div class="cb" style="overflow-x:auto"><table id="dtckpi-tbl"></table></div>
+  </div>
+  <div class="card">
+    <div class="ch" onclick="tColl(this)"><span class="chl">F — Amazon Weekly KPIs (Week 14 Baseline)</span><span class="arr">▾</span></div>
+    <div class="cb"><div class="g4" id="amz-wkpi"></div></div>
+  </div>
+</div>
+
+<!-- PILLAR TABS -->
+<div class="tab" id="tp1">
+  <div class="phdr ph1"><h2>Pillar 1 — DTC Dominance Strategy</h2><div class="ps">Owner: Miguel Gutierrez · Amazon $6,367,813 + DTC $4,550,000 = $10,917,813 · CM1 60%+</div></div>
+  <div class="g4" id="p1m"></div>
+  <div class="card"><div class="slbl">DTC Monthly Performance</div><div style="overflow-x:auto"><table id="p1-dtc"></table></div></div>
+  <div class="card"><div class="slbl">Amazon Monthly Performance</div><div style="overflow-x:auto"><table id="p1-amz"></table></div></div>
+  <div class="card"><div class="slbl">Amazon Weekly KPIs</div><div class="g4" id="p1-awkpi"></div></div>
+  <div class="card"><div class="slbl">DTC KPI Framework</div><div style="overflow-x:auto"><table id="p1-dtckpi"></table></div></div>
+  <div class="card"><div class="slbl">P1 Enablers</div><div id="p1-enab"></div></div>
+  <div class="card"><div class="slbl">P1 — Open Action Items</div><div id="p1-acts"></div></div>
+  <div class="card"><div class="slbl">P1 — Open Items</div><div id="p1-oi"></div></div>
+</div>
+<div class="tab" id="tp2">
+  <div class="phdr ph2"><h2>Pillar 2 — Dr. Khan Partnership Launch Strategy</h2><div class="ps">Owner: Ryan Venable / Miguel · Launch May 15, 2026 (locked) · M1 $61,858 · M2 $159,714 · Bridge $1,226,846</div></div>
+  <div class="g4" id="p2m"></div>
+  <div class="card"><div class="slbl">Dr. Khan SKU Tracker — 3 SKUs × 3 Channels (update every Monday)</div><div style="overflow-x:auto"><table id="p2-khan"></table></div></div>
+  <div class="card"><div class="slbl">Launch Milestones</div><div id="p2-miles"></div></div>
+  <div class="card"><div class="slbl">P2 Enablers</div><div id="p2-enab"></div></div>
+  <div class="card"><div class="slbl">P2 — Open Action Items</div><div id="p2-acts"></div></div>
+  <div class="card"><div class="slbl">P2 — Open Items</div><div id="p2-oi"></div></div>
+</div>
+<div class="tab" id="tp3">
+  <div class="phdr ph3"><h2>Pillar 3 — Innovation Engine</h2><div class="ps">Owner: Gabe / Dom Kuza · Custom Mold APPROVED · Gummy COGS gate: CM1 ≥55% required · Bridge $1,226,846</div></div>
+  <div class="g3" id="p3m"></div>
+  <div class="card"><div class="slbl">Innovation Pipeline + Gummy Pricing Build</div><div id="p3-pipe"></div></div>
+  <div class="card"><div class="slbl">P3 Enablers</div><div id="p3-enab"></div></div>
+  <div class="card"><div class="slbl">P3 — Open Action Items</div><div id="p3-acts"></div></div>
+  <div class="card"><div class="slbl">P3 — Open Items</div><div id="p3-oi"></div></div>
+</div>
+<div class="tab" id="tp4">
+  <div class="phdr ph4"><h2>Pillar 4 — FDM Expansion Strategy</h2><div class="ps">Owner: Sergio Santana · Walmart 6 SKUs (Sleep + Heart late) · Natural: Sprouts, WF, MOM's, NGVC, Erewhon</div></div>
+  <div class="g4" id="p4m"></div>
+  <div class="card"><div class="slbl">Walmart Monthly — Actual vs. Forecast</div><div style="overflow-x:auto"><table id="p4-wmt"></table></div></div>
+  <div class="card"><div class="slbl">B2B / Distribution Channel Tracker</div><div style="overflow-x:auto"><table id="p4-b2b"></table></div></div>
+  <div class="card"><div class="slbl">Retailer Status Board</div><div id="p4-ret"></div></div>
+  <div class="card"><div class="slbl">P4 — Open Action Items</div><div id="p4-acts"></div></div>
+  <div class="card"><div class="slbl">P4 — Open Items</div><div id="p4-oi"></div></div>
+</div>
+
+<!-- TABS 2/3/4 -->
+<div class="tab" id="t2">
+  <div class="card"><div class="slbl">Gap Summary</div><div class="g3" id="t2g"></div></div>
+  <div class="card"><div class="slbl">7 Active Flags</div><div id="t2f"></div></div>
+</div>
+<div class="tab" id="t3">
+  <div class="card">
+    <div class="fbar">
+      <span class="fl">Status</span>
+      <select id="af-st" onchange="renderT3()"><option value="all">All</option><option value="open">Open</option><option value="overdue">Overdue</option><option value="done">Complete</option></select>
+      <span class="fl">Pillar</span>
+      <select id="af-pl" onchange="renderT3()"><option value="all">All</option><option value="P1">P1</option><option value="P2">P2</option><option value="P3">P3</option><option value="P4">P4</option></select>
+    </div>
+    <div class="stabs" id="dept-tabs"></div>
+    <div id="dept-bodies"></div>
+  </div>
+</div>
+<div class="tab" id="t4">
+  <div class="card">
+    <div class="slbl">Meeting Notes AI Parser — auto-extracts and tags to pillar, saves to sheet</div>
+    <div class="aibox">
+      <textarea id="ai-in" placeholder="Paste meeting notes here — items will be extracted, tagged to pillar, and saved to Google Sheets automatically..."></textarea>
+      <button class="pbtn" id="pbtn" onclick="runAI()">Parse &amp; Add Items →</button>
+      <div id="ai-out"></div>
+    </div>
+    <div class="fbar">
+      <span class="fl">Priority</span>
+      <select id="of-pr" onchange="renderT4()"><option value="all">All</option><option value="CRITICAL">Critical</option><option value="HIGH">High</option><option value="MEDIUM">Medium</option></select>
+      <span class="fl">Pillar</span>
+      <select id="of-pl" onchange="renderT4()"><option value="all">All</option><option value="Pillar 1">P1</option><option value="Pillar 2">P2</option><option value="Pillar 3">P3</option><option value="Pillar 4">P4</option></select>
+      <span class="fl">Show</span>
+      <select id="of-sh" onchange="renderT4()"><option value="active">Active</option><option value="all">All incl. Resolved</option></select>
+    </div>
+    <div class="cntbar" id="oi-cnt"></div>
+    <div style="overflow-x:auto"><table class="oit" id="oi-tbl"></table></div>
+    <div id="oi-arch"></div>
+  </div>
+</div>
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════════════════
+const SHEET_URL_KEY = 'sgm_sheet_url';
+let SCRIPT_URL = localStorage.getItem(SHEET_URL_KEY) || '';
+let syncTimer = null;
+let pendingSaves = {};
+
+// ═══════════════════════════════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════════════════════════════
+const TODAY=new Date('2026-04-21'),LAUNCH=new Date('2026-05-15');
+const YR=0.29,PACE=6019193,BRIDGE=1226846,MOS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const SGM_YTD=4214970;
+
+// ═══════════════════════════════════════════════════════════════
+// DATA — synced from Google Sheet
+// ═══════════════════════════════════════════════════════════════
+let D = { kpi:[], dtc:[], amz:[], dtcKpi:[], khan:[], amzW:{}, flags:[], actions:{}, openItems:[] };
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+window.addEventListener('load', async () => {
+  if (!SCRIPT_URL) {
+    document.getElementById('loading-msg').style.display='none';
+    document.getElementById('config-box').style.display='block';
+    return;
+  }
+  await syncAll();
+});
+
+function saveUrl() {
+  const url = document.getElementById('url-input').value.trim();
+  if (!url.includes('script.google.com')) {
+    alert('Please paste a valid Google Apps Script URL.');
+    return;
+  }
+  SCRIPT_URL = url;
+  localStorage.setItem(SHEET_URL_KEY, url);
+  document.getElementById('config-box').style.display='none';
+  document.getElementById('loading-msg').style.display='block';
+  syncAll();
+}
+
+function useOffline() {
+  document.getElementById('loading').style.display='none';
+  document.getElementById('app').style.display='block';
+  loadOfflineDefaults();
+  rAll();
+  setSyncStatus('offline','Offline mode');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SYNC
+// ═══════════════════════════════════════════════════════════════
+async function syncAll() {
+  setSyncStatus('syncing','Syncing...');
+  document.getElementById('load-status').textContent='Loading data from Google Sheet...';
+  try {
+    const res = await fetch(`${SCRIPT_URL}?action=readAll`);
+    const raw = await res.json();
+    if (raw.error) throw new Error(raw.error);
+    parseSheetData(raw);
+    document.getElementById('loading').style.display='none';
+    document.getElementById('app').style.display='block';
+    setSyncStatus('ok',`Synced ${new Date().toLocaleTimeString()}`);
+    rAll();
+    document.getElementById('t0-footer').textContent=`Source: Revive MD SGM 2026 v7.5 · Google Sheet synced ${new Date().toLocaleTimeString()}`;
+  } catch(err) {
+    console.error('Sync error:', err);
+    setSyncStatus('error','Sheet error — using local data');
+    document.getElementById('load-status').textContent='Could not connect. Loading offline...';
+    setTimeout(()=>{
+      document.getElementById('loading').style.display='none';
+      document.getElementById('app').style.display='block';
+      loadOfflineDefaults();
+      rAll();
+    },1500);
+  }
+}
+
+function setSyncStatus(state, label) {
+  const dot = document.getElementById('sync-dot');
+  dot.className = 'sync-dot' + (state==='syncing'?' syncing':state==='error'?' error':'');
+  document.getElementById('sync-label').textContent = label;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SHEET → DATA PARSER
+// ═══════════════════════════════════════════════════════════════
+function parseSheetData(raw) {
+  if (raw.KPI_Channels) D.kpi = parseKPI(raw.KPI_Channels);
+  if (raw.DTC_Monthly)  D.dtc = parseDTC(raw.DTC_Monthly);
+  if (raw.AMZ_Monthly)  D.amz = parseAMZ(raw.AMZ_Monthly);
+  if (raw.Khan_Tracker) D.khan = parseKhan(raw.Khan_Tracker);
+  if (raw.DTC_KPIs)     D.dtcKpi = parseDTCKpi(raw.DTC_KPIs);
+  if (raw.AMZ_Weekly)   D.amzW = parseAMZW(raw.AMZ_Weekly);
+  if (raw.Flags)        D.flags = parseFlags(raw.Flags);
+  if (raw.Action_Items) D.actions = parseActions(raw.Action_Items);
+  if (raw.Open_Items)   D.openItems = parseOpenItems(raw.Open_Items);
+}
+
+function sv(v){return(v==null||v==='')?0:+v||0}
+function sb(v){return String(v).toUpperCase()==='TRUE'}
+function ss(v){return v==null?'':String(v)}
+
+function parseKPI(rows) {
+  return rows.slice(1).filter(r=>ss(r[1])).map(r=>({
+    grp:ss(r[0]),cust:ss(r[1]),cm1:sv(r[2]),mh:sv(r[3]),fy25:sv(r[4]),pl:ss(r[5]),
+    mo:Array.from({length:12},(_,i)=>({a:sv(r[6+i*3]),f:sv(r[7+i*3]),ly:sv(r[8+i*3])}))
+  }));
+}
+function parseDTC(rows) {
+  return rows.slice(1).filter(r=>ss(r[0])).map(r=>({
+    mo:ss(r[0]),conf:sb(r[1]),sp:sv(r[2]),fcstRev:sv(r[3]),rev:sv(r[4]),merTgt:sv(r[5]),ly:sv(r[6]),notes:ss(r[7])
+  }));
+}
+function parseAMZ(rows) {
+  return rows.slice(1).filter(r=>ss(r[0])).map(r=>({
+    mo:ss(r[0]),conf:sb(r[1]),fcst:sv(r[2]),act:r[3]===''?null:sv(r[3]),ly:sv(r[4]),adB:sv(r[5]),tTgt:sv(r[6]),tAct:r[7]===''?null:sv(r[7])
+  }));
+}
+function parseKhan(rows) {
+  return rows.slice(1).filter(r=>ss(r[0])).map(r=>({
+    sku:ss(r[0]),ch:ss(r[1]),m1t:sv(r[2]),m1a:r[3]===''?null:sv(r[3]),m2t:sv(r[4]),m2a:r[5]===''?null:sv(r[5])
+  }));
+}
+function parseDTCKpi(rows) {
+  return rows.slice(1).filter(r=>ss(r[0])).map(r=>({kpi:ss(r[0]),q1:ss(r[1]),q2t:ss(r[2]),q2a:ss(r[3]),q4t:ss(r[4])}));
+}
+function parseAMZW(rows) {
+  const w={};
+  rows.slice(1).forEach(r=>{
+    const k=ss(r[0]);const v=sv(r[1]);
+    if(k==='Weekly Revenue'){w.rev=v;w.revQ2t=sv(r[2])}
+    else if(k==='TACoS %'){w.tacos=v;w.tacosTgt=sv(r[2])}
+    else if(k==='CVR / Unit Session %'){w.cvr=v}
+    else if(k==='Organic Sales %'){w.org=v;w.orgT=sv(r[2])}
+    else if(k==='Buy Box %'){w.bb=v;w.bbT=sv(r[2])}
+    else if(k==='New Customers per Week'){w.nc=v;w.ncT=sv(r[2])}
+    else if(k==='ROAS Blended'){w.roasB=v}
+    else if(k==='ROAS DSP'){w.roasD=v}
+  });
+  return w;
+}
+function parseFlags(rows) {
+  return rows.slice(1).filter(r=>ss(r[1])).map(r=>({
+    id:sv(r[0]),sev:ss(r[1]),title:ss(r[2]),curr:sv(r[3]),tgt:sv(r[4]),gap:sv(r[5]),
+    owner:ss(r[6]),due:ss(r[7]),pl:ss(r[8]),closed:sb(r[9]),
+    en:[]
+  }));
+}
+function parseActions(rows) {
+  const acts={};
+  rows.slice(1).filter(r=>ss(r[0])).forEach(r=>{
+    const dept=ss(r[0]);
+    if(!acts[dept]) acts[dept]=[];
+    acts[dept].push({item:ss(r[1]),owner:ss(r[2]),ini:ss(r[3]),due:ss(r[4]),src:ss(r[5]),st:ss(r[6]),pl:ss(r[7])});
+  });
+  return acts;
+}
+function parseOpenItems(rows) {
+  return rows.slice(1).filter(r=>ss(r[0])).map(r=>({
+    pr:ss(r[0]),item:ss(r[1]),owner:ss(r[2]),due:ss(r[3]),pl:ss(r[4]),src:ss(r[5]),res:sb(r[6]),addedDate:ss(r[7])
+  }));
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SHEET WRITE — debounced, shows saving indicator on cell
+// ═══════════════════════════════════════════════════════════════
+async function writeCell(sheet, row, col, value, inputEl) {
+  if (!SCRIPT_URL) return;
+  if (inputEl) inputEl.className = inputEl.className.replace('saved','').replace('saving','').trim() + ' saving';
+  try {
+    await fetch(SCRIPT_URL, {
+      method:'POST',
+      body: JSON.stringify({action:'writeCell',sheet,row,col,value})
+    });
+    if (inputEl) {
+      inputEl.className = inputEl.className.replace('saving','').trim() + ' saved';
+      setTimeout(()=>{ if(inputEl) inputEl.className = inputEl.className.replace('saved','').trim(); },2000);
+    }
+    setSyncStatus('ok',`Saved ${new Date().toLocaleTimeString()}`);
+  } catch(e) {
+    setSyncStatus('error','Save failed');
+    if (inputEl) inputEl.className = inputEl.className.replace('saving','').trim();
+  }
+}
+
+async function writeSheetData(sheet, data) {
+  if (!SCRIPT_URL) return;
+  setSyncStatus('syncing','Saving...');
+  try {
+    await fetch(SCRIPT_URL, {method:'POST', body:JSON.stringify({action:'writeSheet',sheet,data})});
+    setSyncStatus('ok',`Saved ${new Date().toLocaleTimeString()}`);
+  } catch(e) { setSyncStatus('error','Save failed'); }
+}
+
+async function appendRow(sheet, rowData) {
+  if (!SCRIPT_URL) return;
+  setSyncStatus('syncing','Saving...');
+  try {
+    await fetch(SCRIPT_URL, {method:'POST', body:JSON.stringify({action:'appendRow',sheet,data:rowData})});
+    setSyncStatus('ok',`Saved ${new Date().toLocaleTimeString()}`);
+  } catch(e) { setSyncStatus('error','Save failed'); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════
+const f$=n=>{if(n==null)return'—';const v=Math.round(n);return(v<0?'-$':'$')+Math.abs(v).toLocaleString()};
+const fp=(n,d=1)=>n==null?'—':n.toFixed(d)+'%';
+const fDate=s=>{try{const d=new Date(s);return isNaN(d)?s:d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}catch{return s}};
+const isOD=due=>{try{const d=new Date(due);return!isNaN(d)&&d<TODAY}catch{return false}};
+const dtk=()=>Math.round((LAUNCH-TODAY)/864e5);
+const sv2=v=>(!v||isNaN(v))?0:+v;
+const ytdActual=()=>{
+  const r=D.kpi.find(x=>x.cust==='TOTAL Net Sales');
+  if(!r)return SGM_YTD;
+  const s=r.mo.slice(0,4).reduce((a,m)=>a+sv2(m.a),0);
+  return Math.abs(s-4270196)<500?SGM_YTD:s;
+};
+const khanM1=()=>D.khan.reduce((a,r)=>a+sv2(r.m1a),0);
+const khanM2=()=>D.khan.reduce((a,r)=>a+sv2(r.m2a),0);
+function tColl(h){h.classList.toggle('open');h.nextElementSibling.classList.toggle('open')}
+function togDone(el){const n=el.nextElementSibling;const o=n.style.display==='none';n.style.display=o?'block':'none';el.textContent=(o?'▾ ':'▸ ')+el.textContent.replace(/^[▾▸] /,'')}
+function goTab(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick')===`goTab('${id}')`));
+}
+function eGrid(items){return`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">${items.map(e=>`<div style="border:.5px solid #ddd;border-radius:7px;padding:10px"><div style="font-size:11px;font-weight:700;margin-bottom:3px">${e.t}</div><div style="font-size:11px;color:#666">${e.d}</div></div>`).join('')}</div>`}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER TAB 0
+// ═══════════════════════════════════════════════════════════════
+function rT0(){
+  const ytd=ytdActual(),gap=ytd-PACE,rem=gap+BRIDGE,dk=dtk();
+  document.getElementById('hp-gap').textContent=`YTD Gap: ${f$(gap)}`;
+  document.getElementById('hp-khan').textContent=`Khan: ${dk>0?dk+' days':'LIVE'}`;
+  document.getElementById('hp-flags').textContent=`${D.flags.filter(f=>!f.closed).length} Flags`;
+  document.getElementById('t0m').innerHTML=`
+    <div class="mc ${gap>=0?'green':'red'}"><div class="l">YTD Revenue</div><div class="v">${f$(ytd)}</div><div class="s">Must-hit: $20,427,941</div></div>
+    <div class="mc ${gap>=0?'green':'red'}"><div class="l">YTD vs. Pace Gap</div><div class="v">${gap>=0?'+':''}${f$(gap)}</div><div class="s">Pace: ${f$(PACE)}</div></div>
+    <div class="mc ${rem>=0?'green':'red'}"><div class="l">Gap After Innovation</div><div class="v">${f$(rem)}</div><div class="s">After $1.23M Khan bridge</div></div>
+    <div class="mc ${dk<=7?'red':dk<=21?'amber':'blue'}"><div class="l">Days to Khan Launch</div><div class="v">${dk>0?dk:'LIVE'}</div><div class="s">May 15, 2026 — locked</div></div>`;
+  const dtcR=D.kpi.find(r=>r.cust==='DTC / TikTok'),amzR=D.kpi.find(r=>r.cust==='AMAZON');
+  const dtcYtd=dtcR?dtcR.mo.slice(0,4).reduce((a,m)=>a+sv2(m.a),0):0;
+  const amzYtd=amzR?amzR.mo.slice(0,4).reduce((a,m)=>a+sv2(m.a),0):0;
+  const wmtYtd=D.kpi.find(r=>r.cust==='Walmart')?.mo.slice(0,4).reduce((a,m)=>a+sv2(m.a),0)||0;
+  const kh=khanM1()+khanM2();
+  const pillars=[
+    {n:'DTC Dominance',t:10917813,ytd:dtcYtd+amzYtd,own:'Miguel Gutierrez',tab:'tp1',c:'c1'},
+    {n:'Dr. Khan Launch',t:221572,ytd:kh,own:'Ryan Venable / Miguel',tab:'tp2',c:'c2'},
+    {n:'Innovation Engine',t:BRIDGE,ytd:kh,own:'Gabe / Dom Kuza',tab:'tp3',c:'c3'},
+    {n:'FDM Expansion',t:4179972,ytd:wmtYtd,own:'Sergio Santana',tab:'tp4',c:'c4'}
+  ];
+  document.getElementById('t0p').innerHTML=pillars.map(p=>{
+    const pace=p.t*YR,pct=pace>0?p.ytd/pace*100:0;
+    const[sc,sl]=pct>=95?['bg','On Track']:pct>=80?['ba','At Risk']:['br','Behind'];
+    return`<div class="pc ${p.c}" onclick="goTab('${p.tab}')"><div class="pn">${p.n}</div><div class="pt">Target: ${f$(p.t)}</div><div class="pa">${f$(p.ytd)} YTD</div><span class="b ${sc}">${sl}</span><div class="po">${p.own} — click ↗</div></div>`;
+  }).join('');
+  document.getElementById('t0r').innerHTML=D.flags.filter(f=>!f.closed).slice(0,3).map(f=>`
+    <div class="rc ${f.sev==='CRITICAL'?'crit':'hi'}">
+      <span class="b ${f.sev==='CRITICAL'?'br':'ba'}">${f.sev}</span>
+      <div style="font-size:12px;font-weight:700;margin:5px 0">${f.title}</div>
+      <div style="font-size:14px;font-weight:700;color:#c0392b">${f.gap<0?f$(f.gap):'—'}</div>
+      <div style="font-size:10px;color:#aaa;margin-top:3px">Owner: ${f.owner} · Due: ${f.due}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER KPI TABLE
+// ═══════════════════════════════════════════════════════════════
+function renderKPITbl(){
+  const mode=document.getElementById('kv-mode').value,mi=+document.getElementById('kv-mo').value;
+  const grpF=document.getElementById('kv-grp').value;
+  let rows=D.kpi;
+  if(grpF==='b2b')rows=rows.filter(r=>!['DTC / TikTok','AMAZON','TOTAL Net Sales','B2B TOTAL'].includes(r.cust));
+  if(grpF==='dtc')rows=rows.filter(r=>['DTC / TikTok','AMAZON','TOTAL Net Sales'].includes(r.cust));
+  if(mode==='ytd'){
+    const th=`<tr><th>Customer</th><th>CM1%</th><th>Must-Hit</th>${MOS.map(m=>`<th>${m} Act</th><th style="color:#aaa">${m} F/C</th>`).join('')}<th>YTD</th><th>Must-Hit</th><th>Pace%</th></tr>`;
+    const tb=rows.map(r=>{
+      const ytd=r.mo.reduce((a,m)=>a+sv2(m.a),0),pct=r.mh>0?ytd/r.mh*100:null;
+      const rc=r.grp==='SUMMARY'?'tot':'';
+      const cells=r.mo.map((m,i)=>{
+        const g=m.a>0&&m.f>0?m.a-m.f:null,cls=g!=null?(g>=0?'cell-g':'cell-r'):'';
+        // Row index in sheet = i+2 (1-indexed, skip header), col offsets: actual=7+i*3, forecast=8+i*3
+        const ridx=D.kpi.indexOf(r)+2;
+        return`<td class="${cls}"><input class="ei" type="number" value="${m.a||''}" placeholder="—" style="width:82px" onchange="updKPICell(${D.kpi.indexOf(r)},${i},'a',+this.value||0,this,${ridx},${7+i*3})"></td><td style="color:#aaa"><input class="ei" type="number" value="${m.f||''}" placeholder="—" style="width:82px" onchange="updKPICell(${D.kpi.indexOf(r)},${i},'f',+this.value||0,this,${ridx},${8+i*3})"></td>`;
+      }).join('');
+      return`<tr class="${rc}"><td style="white-space:nowrap;font-weight:${r.grp==='SUMMARY'?700:400}">${r.cust}</td><td>${r.cm1?r.cm1.toFixed(1)+'%':'—'}</td><td>${f$(r.mh)}</td>${cells}<td style="font-weight:700">${f$(ytd)}</td><td>${f$(r.mh)}</td><td style="color:${pct!=null?(pct>=100?'#27ae60':pct>=70?'#ca6f1e':'#c0392b'):'#aaa'};font-weight:700">${pct!=null?pct.toFixed(1)+'%':'—'}</td></tr>`;
+    }).join('');
+    document.getElementById('kpi-tbl').innerHTML=`<thead>${th}</thead><tbody>${tb}</tbody>`;
+  } else {
+    const mo=MOS[mi];
+    const th=`<tr><th>Customer</th><th>CM1%</th><th>${mo} Actual</th><th>${mo} F/Cast</th><th>${mo} LY</th><th>vs F/Cast</th><th>vs LY</th><th>YTD</th><th>Must-Hit</th><th>Pace%</th></tr>`;
+    const tb=rows.map(r=>{
+      const m=r.mo[mi],ytd=r.mo.slice(0,mi+1).reduce((a,x)=>a+sv2(x.a),0);
+      const vf=m.a>0&&m.f>0?m.a-m.f:null,vly=m.a>0&&m.ly>0?(m.a-m.ly)/m.ly*100:null;
+      const pace=r.mh>0?ytd/(r.mh*((mi+1)/12))*100:null,ridx=D.kpi.indexOf(r)+2;
+      return`<tr class="${r.grp==='SUMMARY'?'tot':''}">
+        <td style="white-space:nowrap;font-weight:${r.grp==='SUMMARY'?700:400}">${r.cust}</td><td>${r.cm1?r.cm1.toFixed(1)+'%':'—'}</td>
+        <td><input class="ei" type="number" value="${m.a||''}" placeholder="—" onchange="updKPICell(${D.kpi.indexOf(r)},${mi},'a',+this.value||0,this,${ridx},${7+mi*3})"></td>
+        <td><input class="ei" type="number" value="${m.f||''}" placeholder="—" onchange="updKPICell(${D.kpi.indexOf(r)},${mi},'f',+this.value||0,this,${ridx},${8+mi*3})"></td>
+        <td style="color:#ccc">${m.ly>0?f$(m.ly):'—'}</td>
+        <td style="color:${vf!=null?(vf>=0?'#27ae60':'#c0392b'):'#ccc'};font-weight:700">${vf!=null?f$(vf):'—'}</td>
+        <td style="color:${vly!=null?(vly>=0?'#27ae60':'#c0392b'):'#ccc'}">${vly!=null?(vly>=0?'+':'')+vly.toFixed(1)+'%':'—'}</td>
+        <td style="font-weight:700">${f$(ytd)}</td><td>${f$(r.mh)}</td>
+        <td style="color:${pace!=null?(pace>=100?'#27ae60':pace>=80?'#ca6f1e':'#c0392b'):'#ccc'};font-weight:700">${pace!=null?pace.toFixed(1)+'%':'—'}</td>
+      </tr>`;
+    }).join('');
+    document.getElementById('kpi-tbl').innerHTML=`<thead>${th}</thead><tbody>${tb}</tbody>`;
+  }
+}
+
+function updKPICell(ri,mi,field,val,el,sheetRow,sheetCol){
+  D.kpi[ri].mo[mi][field]=val;
+  rT0();rT2();
+  writeCell('KPI_Channels',sheetRow,sheetCol,val,el);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DTC TABLE
+// ═══════════════════════════════════════════════════════════════
+function rDTCtbl(elId){
+  if(!D.dtc.length)return;
+  const rows=D.dtc.map((m,i)=>{
+    const mer=m.sp>0?m.rev/m.sp:0,yoy=m.ly>0?(m.rev-m.ly)/m.ly*100:0,bad=mer>0&&mer<3;
+    const vF=m.rev>0&&m.fcstRev>0?m.rev-m.fcstRev:null;
+    const sr=i+2;
+    return`<tr class="${bad?'cell-r':''}">
+      <td style="white-space:nowrap">${m.mo}${m.conf?' <span class="b bg" style="font-size:8px">✓</span>':''}</td>
+      <td><input class="ei" type="number" value="${m.sp||''}" onchange="D.dtc[${i}].sp=+this.value;rDTCtbl('dtc-tbl');rDTCtbl('p1-dtc');writeCell('DTC_Monthly',${sr},3,+this.value,this)"></td>
+      <td><input class="ei" type="number" value="${m.fcstRev||''}" placeholder="F/Cast" onchange="D.dtc[${i}].fcstRev=+this.value;rDTCtbl('dtc-tbl');rDTCtbl('p1-dtc');writeCell('DTC_Monthly',${sr},4,+this.value,this)"></td>
+      <td><input class="ei" type="number" value="${m.rev||''}" onchange="D.dtc[${i}].rev=+this.value;rAll();writeCell('DTC_Monthly',${sr},5,+this.value,this)"></td>
+      <td style="color:${bad?'#c0392b':'#1a1a1a'};font-weight:${bad?700:400}">${mer.toFixed(2)}x${bad?' ⚠':''}</td>
+      <td><input class="ei" style="width:60px" type="number" step="0.1" value="${m.merTgt||''}" placeholder="Tgt" onchange="D.dtc[${i}].merTgt=+this.value;writeCell('DTC_Monthly',${sr},6,+this.value,this)"></td>
+      <td style="color:${vF!=null?(vF>=0?'#27ae60':'#c0392b'):'#ccc'};font-weight:700">${vF!=null?f$(vF):'—'}</td>
+      <td style="color:#ccc">${f$(m.ly)}</td>
+      <td style="color:${yoy>=0?'#27ae60':'#c0392b'}">${yoy>=0?'+':''}${yoy.toFixed(1)}%</td>
+    </tr>`;
+  });
+  const q1r=D.dtc.slice(0,3).reduce((a,m)=>a+m.rev,0),q1s=D.dtc.slice(0,3).reduce((a,m)=>a+m.sp,0);
+  const fyr=D.dtc.reduce((a,m)=>a+m.rev,0),fys=D.dtc.reduce((a,m)=>a+m.sp,0);
+  const h=`<thead><tr><th>Month</th><th>Ad Spend ✏</th><th>F/Cast Rev ✏</th><th>Actual Rev ✏</th><th>MER (auto)</th><th>MER Tgt ✏</th><th>vs F/Cast</th><th>2025 LY</th><th>YOY</th></tr></thead>
+    <tbody>${rows.join('')}
+    <tr class="tot"><td>Q1</td><td>${f$(q1s)}</td><td>—</td><td>${f$(q1r)}</td><td>${(q1r/q1s||0).toFixed(2)}x</td><td>—</td><td>—</td><td>${f$(D.dtc.slice(0,3).reduce((a,m)=>a+m.ly,0))}</td><td>—</td></tr>
+    <tr class="tot"><td>FY</td><td>${f$(fys)}</td><td>${f$(D.dtc.reduce((a,m)=>a+(m.fcstRev||0),0))}</td><td>${f$(fyr)}</td><td>${(fyr/fys||0).toFixed(2)}x</td><td>—</td><td>—</td><td>${f$(D.dtc.reduce((a,m)=>a+m.ly,0))}</td><td>+24.9%</td></tr>
+    </tbody>`;
+  document.querySelectorAll('#'+elId).forEach(el=>el.innerHTML=h);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// AMAZON TABLE
+// ═══════════════════════════════════════════════════════════════
+function rAMZtbl(elId){
+  if(!D.amz.length)return;
+  const rows=D.amz.map((m,i)=>{
+    const ta=m.tAct,warn=ta!=null&&ta>21,red=ta!=null&&ta>25;
+    const vF=m.act!=null&&m.fcst>0?m.act-m.fcst:null;
+    const sr=i+2;
+    return`<tr class="${red?'cell-r':warn?'cell-a':''}">
+      <td style="white-space:nowrap">${m.mo}${m.conf?' <span class="b bg" style="font-size:8px">✓</span>':''}</td>
+      <td><input class="ei" type="number" value="${m.fcst||''}" onchange="D.amz[${i}].fcst=+this.value;rAMZtbl('amz-tbl');rAMZtbl('p1-amz');writeCell('AMZ_Monthly',${sr},3,+this.value,this)"></td>
+      <td><input class="ei" type="number" value="${m.act!=null?m.act:''}" placeholder="—" onchange="D.amz[${i}].act=this.value===''?null:+this.value;rAll();writeCell('AMZ_Monthly',${sr},4,this.value===''?'':+this.value,this)"></td>
+      <td style="color:${vF!=null?(vF>=0?'#27ae60':'#c0392b'):'#ccc'};font-weight:700">${vF!=null?f$(vF):'—'}</td>
+      <td style="color:#ccc">${f$(m.ly)}</td>
+      <td><input class="ei" type="number" value="${m.adB||''}" onchange="D.amz[${i}].adB=+this.value;writeCell('AMZ_Monthly',${sr},6,+this.value,this)"></td>
+      <td><input class="ei" style="width:55px" type="number" step="0.1" value="${m.tTgt||''}" onchange="D.amz[${i}].tTgt=+this.value;writeCell('AMZ_Monthly',${sr},7,+this.value,this)"><span style="color:#aaa;font-size:9px">%</span></td>
+      <td><input class="ei" style="width:55px" type="number" step="0.01" value="${ta!=null?ta:''}" placeholder="Act" onchange="D.amz[${i}].tAct=this.value===''?null:+this.value;rAMZtbl('amz-tbl');rAMZtbl('p1-amz');writeCell('AMZ_Monthly',${sr},8,this.value===''?'':+this.value,this)">${warn?'<span style="color:#ca6f1e;font-size:9px"> ⚠</span>':''}${red?'<span style="color:#c0392b;font-size:9px"> 🚨</span>':''}</td>
+    </tr>`;
+  });
+  const ytdA=D.amz.filter(m=>m.act!=null).reduce((a,m)=>a+(m.act||0),0);
+  const h=`<thead><tr><th>Month</th><th>Forecast ✏</th><th>Actual ✏</th><th>vs Forecast</th><th>2025 LY</th><th>Ad Budget ✏</th><th>TACoS Tgt ✏</th><th>TACoS Act ✏</th></tr></thead>
+    <tbody>${rows.join('')}
+    <tr class="tot"><td>YTD</td><td>—</td><td>${f$(ytdA)}</td><td>—</td><td>—</td><td>${f$(D.amz.slice(0,4).reduce((a,m)=>a+m.adB,0))}</td><td>—</td><td>18.2% avg</td></tr>
+    <tr class="tot"><td>FY</td><td>${f$(D.amz.reduce((a,m)=>a+m.fcst,0))}</td><td>—</td><td>—</td><td>${f$(D.amz.reduce((a,m)=>a+m.ly,0))}</td><td>${f$(D.amz.reduce((a,m)=>a+m.adB,0))}</td><td>18.2%</td><td>—</td></tr>
+    </tbody>`;
+  document.querySelectorAll('#'+elId).forEach(el=>el.innerHTML=h);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// KHAN TABLE
+// ═══════════════════════════════════════════════════════════════
+function rKHANtbl(elId){
+  if(!D.khan.length)return;
+  const rows=D.khan.map((r,i)=>{
+    const g1=r.m1a!=null?r.m1a-r.m1t:null,g2=r.m2a!=null?r.m2a-r.m2t:null,sr=i+2;
+    return`<tr><td>${r.sku}</td><td>${r.ch}</td>
+      <td>${f$(r.m1t)}</td>
+      <td><input class="ei" type="number" value="${r.m1a!=null?r.m1a:''}" placeholder="[PENDING]" onchange="D.khan[${i}].m1a=this.value===''?null:+this.value;rAll();writeCell('Khan_Tracker',${sr},4,this.value===''?'':+this.value,this)"></td>
+      <td style="color:${g1!=null?(g1>=0?'#27ae60':'#c0392b'):'#ccc'}">${g1!=null?f$(g1):'—'}</td>
+      <td>${f$(r.m2t)}</td>
+      <td><input class="ei" type="number" value="${r.m2a!=null?r.m2a:''}" placeholder="[PENDING]" onchange="D.khan[${i}].m2a=this.value===''?null:+this.value;rAll();writeCell('Khan_Tracker',${sr},6,this.value===''?'':+this.value,this)"></td>
+      <td style="color:${g2!=null?(g2>=0?'#27ae60':'#c0392b'):'#ccc'}">${g2!=null?f$(g2):'—'}</td>
+    </tr>`;
+  });
+  const m1t=D.khan.reduce((a,r)=>a+r.m1t,0),m2t=D.khan.reduce((a,r)=>a+r.m2t,0);
+  const m1a=khanM1(),m2a=khanM2();
+  const h=`<thead><tr><th>SKU</th><th>Channel</th><th>M1 Target</th><th>M1 Actual ✏</th><th>M1 Gap</th><th>M2 Target</th><th>M2 Actual ✏</th><th>M2 Gap</th></tr></thead>
+    <tbody>${rows.join('')}
+    <tr class="tot"><td colspan="2">TOTALS</td><td>${f$(m1t)}</td><td>${m1a>0?f$(m1a):'[PENDING]'}</td><td>${m1a>0?fp(m1a/m1t*100)+' achieved':'—'}</td><td>${f$(m2t)}</td><td>${m2a>0?f$(m2a):'[PENDING]'}</td><td>${m2a>0?fp(m2a/m2t*100)+' achieved':'—'}</td></tr>
+    </tbody>`;
+  document.querySelectorAll('#'+elId).forEach(el=>el.innerHTML=h);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DTC KPI TABLE
+// ═══════════════════════════════════════════════════════════════
+function rDTCKPItbl(){
+  if(!D.dtcKpi.length)return;
+  const h=`<thead><tr><th>KPI</th><th>Q1 Baseline</th><th>Q2 Target</th><th>Q2 Actual ✏</th><th>Q4 Target</th><th>Status</th></tr></thead>
+    <tbody>${D.dtcKpi.map((k,i)=>`<tr><td>${k.kpi}</td><td>${k.q1}</td><td>${k.q2t}</td>
+      <td><input class="ei" style="width:110px" type="text" value="${k.q2a}" placeholder="Enter actual..." onchange="D.dtcKpi[${i}].q2a=this.value;rDTCKPItbl();writeCell('DTC_KPIs',${i+2},4,this.value,this)"></td>
+      <td>${k.q4t}</td>
+      <td><span class="b ${k.q2a?'bg':'bgy'}">${k.q2a?'Updated':'Pending'}</span></td>
+    </tr>`).join('')}</tbody>`;
+  ['dtckpi-tbl','p1-dtckpi'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=h});
+}
+
+// ═══════════════════════════════════════════════════════════════
+// AMZ WEEKLY KPIs
+// ═══════════════════════════════════════════════════════════════
+function rAMZwkpi(elId){
+  if(!D.amzW||!D.amzW.rev)return;
+  const w=D.amzW;
+  const items=[
+    {l:'Weekly Revenue',v:f$(w.rev),t:'Q2 target: '+f$(w.revQ2t),ok:w.rev>=(w.revQ2t||0)?'ok':'warn'},
+    {l:'TACoS %',v:(w.tacos||0).toFixed(2)+'%',t:'Alert >21% | Red >25%',ok:(w.tacos||0)>25?'bad':(w.tacos||0)>21?'warn':'ok'},
+    {l:'CVR / Unit Session %',v:(w.cvr||0).toFixed(2)+'%',t:'Target 22%+',ok:'ok'},
+    {l:'Organic Sales %',v:(w.org||0).toFixed(1)+'%',t:'Target 55%+',ok:(w.org||0)>=(w.orgT||55)?'ok':'warn'},
+    {l:'Buy Box %',v:(w.bb||0).toFixed(2)+'%',t:'Target 95%+',ok:(w.bb||0)>=(w.bbT||95)?'ok':'warn'},
+    {l:'New Customers/Wk',v:(w.nc||0).toLocaleString(),t:'Target 1,000+',ok:(w.nc||0)>=(w.ncT||1000)?'ok':'warn'},
+    {l:'ROAS Blended',v:(w.roasB||0).toFixed(2)+'x',t:'Wk 14 baseline',ok:'ok'},
+    {l:'ROAS DSP',v:(w.roasD||0).toFixed(2)+'x',t:'Wk 14 baseline',ok:'ok'}
+  ];
+  const html=items.map(k=>`<div class="kc ${k.ok}"><div class="kl">${k.l}</div><div class="kv">${k.v}</div><div class="kt">${k.t}</div></div>`).join('');
+  document.querySelectorAll('#'+elId).forEach(el=>el.innerHTML=html);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FLAGS
+// ═══════════════════════════════════════════════════════════════
+function rT2(){
+  const ytd=ytdActual(),gap=ytd-PACE,rem=gap+BRIDGE;
+  document.getElementById('t2g').innerHTML=`
+    <div class="mc red"><div class="l">YTD Gap to Pace</div><div class="v">${f$(gap)}</div><div class="s">${f$(ytd)} actual vs. ${f$(PACE)} pace</div></div>
+    <div class="mc blue"><div class="l">Innovation Bridge</div><div class="v">${f$(BRIDGE)}</div><div class="s">Dr. Khan M1+M2 + May–Dec pipeline</div></div>
+    <div class="mc ${rem>=0?'green':'red'}"><div class="l">Remaining After Innovation</div><div class="v">${f$(rem)}</div><div class="s">Walmart load-in ramp + base biz</div></div>`;
+  const flagEnablers={
+    1:['Root cause CONFIRMED: Sleep + Heart SKUs shipped later than other 4 (6 SKUs total)','Confirm all 6 SKUs now in-store and tracking velocity ≥3.5 U/S/W','$2M contingency plan ready if Q2 velocity misses','Athlete content due May 1 — earlier preferred'],
+    2:['Moment IQ contract signed and live by May 1','Kelly Arnold content calendar approved within 2 weeks','Dr. Khan content seeding begins immediately','Escalate paid media if May sessions <35K'],
+    3:['Emergency call with iHerb buyer — root cause this week','Determine: PO timing vs. structural decline','Do not redirect to fill Walmart gap until PO confirmed'],
+    4:['Remove EAT Routes from Q2 forecast — update financial model immediately'],
+    5:['Die plate arrived 4/21 — overnight to Catalyst confirmed','Labels in final regulatory approval now','Book Chase & Phil at Catalyst for production line','Must be production-ready by May 7 to protect May 15 launch'],
+    6:['Pause or fully restructure Cortisol ASIN this week','ACoS 132%, ROAS sub-1.0 — burning budget'],
+    7:['Gummy Works MOQ/pricing must be locked to confirm CM1 ≥55%','Custom mold APPROVED — await Dom Kuza specs after product received','Do NOT add to FY forecast until CM1 confirmed in writing']
+  };
+  document.getElementById('t2f').innerHTML=D.flags.map((f,i)=>`
+    <div class="fc ${f.closed?'done':f.sev==='CRITICAL'?'crit':'hi'}">
+      <div class="fh">
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+          <span class="b ${f.sev==='CRITICAL'?'br':'ba'}">${f.sev}</span>
+          <strong style="font-size:12px">${f.title}</strong>
+          <span class="b bgy" style="font-size:8px">${f.pl}</span>
+        </div>
+        <button class="rbtn" onclick="resolveFlag(${i})">${f.closed?'Reopen':'Resolve'}</button>
+      </div>
+      ${f.gap<0?`<div class="fn4">
+        ${f.curr>0?`<div class="fn"><div class="fl">Current</div><div class="fv">${f$(f.curr)}</div></div>`:''}
+        ${f.tgt>0?`<div class="fn"><div class="fl">Target</div><div class="fv">${f$(f.tgt)}</div></div>`:''}
+        <div class="fn"><div class="fl">Gap</div><div class="fv red">${f$(f.gap)}</div></div>
+        ${f.gapPct?`<div class="fn"><div class="fl">Gap%</div><div class="fv red">${fp(f.gapPct)}</div></div>`:''}
+      </div>`:''}
+      <div style="font-size:10px;color:#aaa;margin-bottom:5px">Owner: ${f.owner} · Due: ${f.due}</div>
+      <div class="enab">${(flagEnablers[f.id]||[]).map((e,j)=>`<div class="enr"><input type="checkbox" id="en${i}_${j}"><label for="en${i}_${j}">${e}</label></div>`).join('')}</div>
+      <div style="margin-top:7px"><button class="b bbl" style="cursor:pointer;border:none;font-size:8px" onclick="goTab('tp${f.pl.replace('P','')}')" title="Go to pillar">View ${f.pl} ↗</button></div>
+    </div>`).join('');
+}
+
+async function resolveFlag(i){
+  D.flags[i].closed=!D.flags[i].closed;
+  await writeCell('Flags',i+2,10,D.flags[i].closed?'TRUE':'FALSE',null);
+  rT2();rT0();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ACTION ITEMS
+// ═══════════════════════════════════════════════════════════════
+function renderT3(){
+  if(!D.actions||!Object.keys(D.actions).length)return;
+  const stF=document.getElementById('af-st').value,plF=document.getElementById('af-pl').value;
+  const depts=Object.keys(D.actions);
+  const counts=depts.map(d=>D.actions[d].filter(x=>x.st!=='Complete').length);
+  document.getElementById('dept-tabs').innerHTML=depts.map((d,i)=>`
+    <button class="stb ${i===0?'active':''}" onclick="swDept(${i},this)">${d} <span style="display:inline-block;background:#c0392b;color:#fff;font-size:8px;border-radius:8px;padding:1px 4px">${counts[i]}</span></button>`).join('');
+  document.getElementById('dept-bodies').innerHTML=depts.map((d,i)=>`<div class="sbody ${i===0?'active':''}" id="db${i}"></div>`).join('');
+  depts.forEach((d,i)=>renderDept(i,d,stF,plF));
+  updActBadge();
+}
+
+function renderDept(di,dept,stF,plF){
+  let items=D.actions[dept]||[];
+  if(stF==='open')items=items.filter(x=>x.st!=='Complete'&&!isOD(x.due));
+  else if(stF==='overdue')items=items.filter(x=>x.st!=='Complete'&&isOD(x.due));
+  else if(stF==='done')items=items.filter(x=>x.st==='Complete');
+  if(plF!=='all')items=items.filter(x=>x.pl===plF);
+  const open=items.filter(x=>x.st!=='Complete'),done=items.filter(x=>x.st==='Complete');
+  const el=document.getElementById('db'+di);if(!el)return;
+  const pc={'P1':'bbl','P2':'bpu','P3':'bg','P4':'ba','General':'bgy'};
+  el.innerHTML=open.map(item=>{
+    const od=isOD(item.due)&&item.st!=='Complete',st=od?'Overdue':item.st;
+    const sc=st==='Overdue'?'sp-ov':st==='In Progress'?'sp-p':'sp-o';
+    // Find row in Action_Items sheet
+    const allFlat=Object.values(D.actions).flat();
+    const sheetRow=allFlat.indexOf(item)+2;
+    return`<div class="arow">
+      <input type="checkbox" onchange="togAct('${dept}',this.checked,'${item.owner}','${item.due}',${sheetRow},this)">
+      <span style="font-size:11px">${item.item} <span class="b ${pc[item.pl]||'bgy'}" style="font-size:7px;margin-left:3px">${item.pl}</span></span>
+      <div style="display:flex;align-items:center;gap:3px"><div class="oci">${item.ini}</div><span style="font-size:9px;color:#aaa">${item.owner.split(' ')[0]}</span></div>
+      <span style="font-size:10px;color:${od?'#c0392b':'#aaa'};white-space:nowrap">${fDate(item.due)}</span>
+      <span class="srcb">${item.src}</span>
+      <span class="sp ${sc}">${st}</span>
+    </div>`;
+  }).join('')+(done.length?`<div class="donesec">
+    <div class="ctog" onclick="togDone(this)">▸ ${done.length} completed</div>
+    <div style="display:none">${done.map(item=>{
+      const allFlat=Object.values(D.actions).flat(),sr=allFlat.indexOf(item)+2;
+      return`<div class="arow" style="opacity:.4">
+        <input type="checkbox" checked onchange="togAct('${dept}',false,'${item.owner}','${item.due}',${sr},this)">
+        <span style="font-size:11px;text-decoration:line-through">${item.item}</span>
+        <div class="oci">${item.ini}</div><span style="font-size:10px;color:#aaa">${fDate(item.due)}</span>
+        <span class="srcb">${item.src}</span><span class="sp sp-d">Done</span>
+      </div>`;}).join('')}</div></div>`:'');
+}
+
+async function togAct(dept,chk,owner,due,sheetRow,el){
+  const arr=D.actions[dept];if(!arr)return;
+  const it=arr.find(x=>x.owner===owner&&x.due===due);
+  if(it){
+    it.st=chk?'Complete':'Open';
+    await writeCell('Action_Items',sheetRow,7,it.st,el);
+    renderT3();updActBadge();
+    rPillarActions('p1-acts','P1');rPillarActions('p2-acts','P2');
+    rPillarActions('p3-acts','P3');rPillarActions('p4-acts','P4');
+  }
+}
+function updActBadge(){
+  const n=Object.values(D.actions).reduce((a,arr)=>a+arr.filter(x=>x.st!=='Complete').length,0);
+  document.getElementById('tn3').innerHTML=`Action Items <span class="nbcnt">${n}</span>`;
+}
+function swDept(i,btn){
+  document.querySelectorAll('.stb').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+  document.querySelectorAll('.sbody').forEach(c=>c.classList.remove('active'));
+  document.getElementById('db'+i).classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// OPEN ITEMS
+// ═══════════════════════════════════════════════════════════════
+function renderT4(){
+  if(!D.openItems.length)return;
+  const prF=document.getElementById('of-pr').value,plF=document.getElementById('of-pl').value,shF=document.getElementById('of-sh').value;
+  const crit=D.openItems.filter(x=>!x.res&&x.pr==='CRITICAL').length;
+  const high=D.openItems.filter(x=>!x.res&&x.pr==='HIGH').length;
+  const med=D.openItems.filter(x=>!x.res&&x.pr==='MEDIUM').length;
+  document.getElementById('oi-cnt').innerHTML=`<div class="cc ccr">${crit} Critical</div><div class="cc cca">${high} High</div><div class="cc ccg">${med} Medium</div>`;
+  document.getElementById('tn4').innerHTML=`Open Items <span class="nbcnt">${crit+high+med}</span>`;
+  let items=shF==='active'?D.openItems.filter(x=>!x.res):D.openItems;
+  if(prF!=='all')items=items.filter(x=>x.pr===prF);
+  if(plF!=='all')items=items.filter(x=>x.pl.includes(plF));
+  const active=items.filter(x=>!x.res);
+  const pc={'Pillar 1':'pt1','Pillar 2':'pt2','Pillar 3':'pt3','Pillar 4':'pt4'};
+  const getPCls=pl=>Object.entries(pc).find(([k])=>pl.includes(k))?.[1]||'';
+  document.getElementById('oi-tbl').innerHTML=`
+    <thead><tr><th>Priority</th><th>Item</th><th>Owner</th><th>Due</th><th>Pillar</th><th>Source</th><th></th></tr></thead>
+    <tbody>${active.map(item=>{
+      const idx=D.openItems.indexOf(item),sr=idx+2;
+      return`<tr>
+        <td><span class="b ${item.pr==='CRITICAL'?'br':item.pr==='HIGH'?'ba':'bgy'}">${item.pr}</span></td>
+        <td style="font-size:11px;max-width:320px">${item.isNew?'<span class="new-tag">New</span>':''}${item.item}</td>
+        <td style="font-size:10px;white-space:nowrap">${item.owner}</td>
+        <td style="font-size:10px;white-space:nowrap">${item.due}</td>
+        <td><span class="ptag ${getPCls(item.pl)}">${item.pl}</span></td>
+        <td style="font-size:10px">${item.src}</td>
+        <td><button class="rbtn" onclick="resolveItem(${idx},${sr})">Resolve</button></td>
+      </tr>`;}).join('')}</tbody>`;
+  const res=D.openItems.filter(x=>x.res);
+  document.getElementById('oi-arch').innerHTML=res.length?`<div class="ctog" style="margin-top:8px" onclick="togDone(this)">▸ ${res.length} resolved in archive</div>
+    <div style="display:none;overflow-x:auto;margin-top:6px"><table class="oit"><tbody>${res.map(item=>`<tr style="opacity:.4">
+      <td><span class="b bgy">${item.pr}</span></td>
+      <td style="text-decoration:line-through;font-size:11px">${item.item}</td>
+      <td style="font-size:10px">${item.owner}</td><td style="font-size:10px">${item.due}</td>
+      <td><span class="ptag">${item.pl}</span></td><td>${item.src}</td><td>—</td>
+    </tr>`).join('')}</tbody></table></div>`:'';
+}
+
+async function resolveItem(i,sheetRow){
+  D.openItems[i].res=true;
+  await writeCell('Open_Items',sheetRow,7,'TRUE',null);
+  renderT4();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PILLAR RENDERS
+// ═══════════════════════════════════════════════════════════════
+function rP1(){
+  const dtcR=D.kpi.find(r=>r.cust==='DTC / TikTok'),amzR=D.kpi.find(r=>r.cust==='AMAZON');
+  const dtcYtd=dtcR?dtcR.mo.slice(0,4).reduce((a,m)=>a+sv2(m.a),0):0;
+  const amzYtd=amzR?amzR.mo.slice(0,4).reduce((a,m)=>a+sv2(m.a),0):0;
+  document.getElementById('p1m').innerHTML=`
+    <div class="mc ${dtcYtd<(dtcR?.mh||0)*YR?'red':'green'}"><div class="l">DTC YTD</div><div class="v">${f$(dtcYtd)}</div><div class="s">Must-hit: ${f$(dtcR?.mh)}</div></div>
+    <div class="mc ${amzYtd<(amzR?.mh||0)*YR?'amber':'green'}"><div class="l">Amazon YTD</div><div class="v">${f$(amzYtd)}</div><div class="s">Must-hit: ${f$(amzR?.mh)}</div></div>
+    <div class="mc"><div class="l">Q1 MER</div><div class="v">3.65x</div><div class="s">Floor 3.0x · Apr MTD 6.38x</div></div>
+    <div class="mc blue"><div class="l">Active Subs (Wk 16)</div><div class="v">1,985</div><div class="s">Target: 38% sub rate Q2</div></div>`;
+  rDTCtbl('p1-dtc');rAMZtbl('p1-amz');rAMZwkpi('p1-awkpi');rDTCKPItbl();
+  document.getElementById('p1-enab').innerHTML=eGrid([
+    {t:'Moment IQ (APPROVED)',d:'$23,500/mo fixed + 7% GMV. Contract this week. Kelly Arnold starts April 27. 100-day content plan in development.'},
+    {t:'DTC Traffic Recovery',d:'Need 50K+ sessions/mo for Q2. Sessions declining Jan→Mar. Dr. Khan seeding + creator pipeline is the fix.'},
+    {t:'Amazon Organic Flywheel',d:'Wk 14: 60.3% organic, +21.9% WoW while spend -24.4%. Cortisol ACoS 132% — pause this week.'},
+    {t:'TikTok Shop Warm-Up',d:'Drive pre-launch traffic now. Lead SKUs: GI+, Kidney, Liver, Mag Glycinate, Sleep. FBT eligibility needed before >$50K/mo.'}
+  ]);
+  rPillarActions('p1-acts','P1');rPillarOI('p1-oi','Pillar 1');
+}
+
+function rP2(){
+  const m1a=khanM1(),m2a=khanM2(),dk=dtk();
+  document.getElementById('p2m').innerHTML=`
+    <div class="mc ${dk<=7?'red':dk<=14?'amber':'blue'}"><div class="l">Days to Launch</div><div class="v">${dk>0?dk:'LIVE'}</div><div class="s">May 15, 2026 — locked</div></div>
+    <div class="mc"><div class="l">M1 Target (May)</div><div class="v">$61,858</div><div class="s">${m1a>0?f$(m1a)+' actual':'[PENDING — launches May]'}</div></div>
+    <div class="mc"><div class="l">M2 Target (Jun)</div><div class="v">$159,714</div><div class="s">${m2a>0?f$(m2a)+' actual':'[PENDING]'}</div></div>
+    <div class="mc"><div class="l">Innovation Bridge</div><div class="v">${f$(BRIDGE)}</div><div class="s">May–Dec full pipeline</div></div>`;
+  rKHANtbl('p2-khan');
+  document.getElementById('p2-miles').innerHTML=`<div class="g3">${[
+    {l:'Waitlist 1K',d:'Apr 18 — landing page live?',c:'#ca6f1e'},
+    {l:'Waitlist 3K',d:'May 9 pre-launch milestone',c:'#ccc'},
+    {l:'Waitlist 5K',d:'May 17 post-launch',c:'#ccc'},
+    {l:'Production Ready',d:'Must be May 7. Die plate → Catalyst 4/21.',c:'#ca6f1e'},
+    {l:'Labels Approved',d:'Final regulatory review this week',c:'#ca6f1e'},
+    {l:'Contract Signed',d:'Khan contract — Matt Jansen 4/22',c:'#ca6f1e'}
+  ].map(m=>`<div style="border-left:3px solid ${m.c};padding:8px;background:#fafaf8;border-radius:0 6px 6px 0"><div style="font-size:9px;font-weight:700;text-transform:uppercase;color:${m.c}">${m.l}</div><div style="font-size:11px;color:#666;margin-top:2px">${m.d}</div></div>`).join('')}</div>`;
+  document.getElementById('p2-enab').innerHTML=eGrid([
+    {t:'Catalyst Production',d:'Die plate arrived 4/21. Book Chase & Phil. Production-ready by May 7 required. June push = M1 $0.'},
+    {t:'Content — Thiago + QR Codes',d:'Compile all Thiago content + QR game plan for all 3 SKUs. 4 anchor pieces + budget to Greg.'},
+    {t:'Khan Contract',d:'Signature confirmed with Dom (MJ/MB 4/22). Con campaign shipment receipt confirmed with Khan team.'},
+    {t:'Pricing Architecture',d:'Creatine HMB $49.99 · Longevity Core $74.99 · Longevity Restore $99.99 (DTC/Amazon). B2B ~$22–45/unit.'}
+  ]);
+  rPillarActions('p2-acts','P2');rPillarOI('p2-oi','Pillar 2');
+}
+
+function rP3(){
+  document.getElementById('p3m').innerHTML=`
+    <div class="mc"><div class="l">Innovation Bridge</div><div class="v">${f$(BRIDGE)}</div><div class="s">Dr. Khan Drop 1 pipeline</div></div>
+    <div class="mc green"><div class="l">Custom Mold</div><div class="v" style="font-size:14px">✅ APPROVED</div><div class="s">$15–18K · Await Dom Kuza specs</div></div>
+    <div class="mc amber"><div class="l">Gummy COGS Gate</div><div class="v">CM1 ≥55%?</div><div class="s">Pricing confirmed — COGS must lock</div></div>`;
+  document.getElementById('p3-pipe').innerHTML=`
+    <div style="margin-bottom:14px">
+      <div class="slbl" style="margin-bottom:8px">Gummy SKU Pricing Build</div>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>SKU</th><th>Pack/Serv</th><th>Retail $</th><th>Min Retail</th><th>COGS</th><th>$/Serv</th><th>CM1 $</th><th>DTC Gross%</th><th>DTC Net%</th><th>DTC PTR</th><th>FDM Gross%</th><th>FDM Net%</th><th>FDM PTR</th><th>Spec. Gross%</th><th>Spec. Net%</th><th>Dist. Gross%</th><th>Dist. Net%</th></tr></thead>
+        <tbody>
+          <tr><td style="font-weight:700">Magnesium Gummies</td><td>30/24</td><td>$24.99</td><td>$27.99</td><td>$6.18</td><td>$0.83</td><td style="color:#27ae60;font-weight:700">$18.81</td><td class="cell-g">75.3%</td><td class="cell-g">70.3%</td><td>$14.99</td><td class="cell-a">58.8%</td><td class="cell-a">45.8%</td><td>$13.74</td><td class="cell-a">55.0%</td><td class="cell-r">38.0%</td><td class="cell-a">45.0%</td><td class="cell-a">41.0%</td></tr>
+          <tr><td style="font-weight:700">Adult Sleep Gummies</td><td>30/25</td><td>$25.99</td><td>$25.99</td><td>$5.80</td><td>$0.87</td><td style="color:#27ae60;font-weight:700">$20.19</td><td class="cell-g">77.7%</td><td class="cell-g">72.7%</td><td>$15.59</td><td class="cell-g">62.8%</td><td class="cell-a">49.8%</td><td>$14.29</td><td class="cell-a">59.4%</td><td class="cell-a">42.4%</td><td class="cell-a">50.4%</td><td class="cell-a">46.4%</td></tr>
+          <tr><td style="font-weight:700">KSM-66 Ashwagandha</td><td>30/28</td><td>$28.99</td><td>$28.99</td><td>$6.41</td><td>$0.97</td><td style="color:#27ae60;font-weight:700">$22.58</td><td class="cell-g">77.9%</td><td class="cell-g">72.9%</td><td>$17.39</td><td class="cell-g">63.1%</td><td class="cell-a">50.1%</td><td>$15.94</td><td class="cell-a">59.8%</td><td class="cell-a">42.8%</td><td class="cell-a">50.9%</td><td class="cell-a">46.9%</td></tr>
+        </tbody>
+      </table></div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;font-size:10px">
+        <div style="padding:6px;background:#f7f7f5;border-radius:6px;color:#888"><strong>Trade Spend</strong><br>DTC: 5% · FDM: 13%<br>Specialty: 17% · Club: 5%<br>Distributor: 4%</div>
+        <div style="padding:6px;background:#d5f5e3;border-radius:6px;border-left:3px solid #27ae60"><strong style="color:#1e8449">Custom Mold ✅</strong><br><span style="color:#1e8449">APPROVED $15–18K</span><br><span style="color:#888">Await Dom Kuza specs after product receipt</span></div>
+        <div style="padding:6px;background:#fef9e7;border-radius:6px;border-left:3px solid #ca6f1e;color:#888"><strong>CM1 Gate</strong><br>Confirm ≥55%<br>once Gummy Works<br>COGS locked</div>
+        <div style="padding:6px;background:#fdf7f7;border-radius:6px;border-left:3px solid #c0392b;color:#888"><strong>Forecast Gate</strong><br>Do NOT add to FY<br>until CM1 ≥55%<br>confirmed in writing</div>
+      </div>
+    </div>
+    <div style="display:grid;gap:7px">${[
+      {n:'Dr. Khan — Creatine +HMB',st:'amber',d:'Launch May 15. M1: $18,994 all channels. Production gate: Catalyst ready by May 7.'},
+      {n:'Dr. Khan — Longevity Core',st:'amber',d:'Launch May 15. M1: $18,367. Same production gate.'},
+      {n:'Dr. Khan — Longevity Restore',st:'amber',d:'Launch May 15. M1: $24,497. Same production gate.'},
+      {n:'Magnesium Gummies',st:'amber',d:'Pricing confirmed. COGS gate: Gummy Works must lock before FY forecast. Custom mold APPROVED.'},
+      {n:'Adult Sleep Gummies',st:'amber',d:'Pricing confirmed at $25.99. DTC 77.7% gross. Same COGS gate.'},
+      {n:'KSM-66 Ashwagandha Gummies',st:'amber',d:'$28.99 — highest margin in lineup at 77.9% DTC gross. Same COGS gate.'},
+      {n:'Creatine Gummies',st:'gray',d:'TBD — pricing not set. Will close remaining -$584K gap once confirmed.'},
+      {n:'Erewhon — Creatine HMB Lemon Lime',st:'amber',d:'Decision: micro-ingredient disclosure vs. unflavored. Gates SoCal UNFI/Lazy Acres/New Leaf.'}
+    ].map(p=>`<div style="display:grid;grid-template-columns:180px 1fr;gap:10px;padding:9px;border:.5px solid #ddd;border-radius:7px;border-left:3px solid ${p.st==='red'?'#c0392b':p.st==='amber'?'#ca6f1e':'#ccc'}">
+      <div><div style="font-size:11px;font-weight:700">${p.n}</div><span class="b ${p.st==='amber'?'ba':'bgy'}" style="margin-top:4px;display:inline-block">${p.st.toUpperCase()}</span></div>
+      <div style="font-size:11px;color:#666">${p.d}</div>
+    </div>`).join('')}</div>`;
+  document.getElementById('p3-enab').innerHTML=eGrid([
+    {t:'Custom Mold APPROVED ✅',d:'$15–18K one-time. Decision made. Await full specs and details from Dom Kuza after product is received. Do not finalize order until dimensions confirmed.'},
+    {t:'Gummy Works COGS Lock',d:'Pricing confirmed for all 3 SKUs. Gummy Works must lock COGS so CM1 ≥55% can be confirmed in writing before any FY forecast commitment.'},
+    {t:'CM1/CM2/CM3 All Gummy SKUs',d:'Required before any retail pitch. Owner: Greg / Dom Kuza / Matt Jansen. Due: post-Gummy Works pricing lock.'},
+    {t:'Whole Foods June 23',d:'Cognitive creatine exclusive. Sell-in deck + pricing model ready by June 10. Owner: Sergio / Marketing.'}
+  ]);
+  rPillarActions('p3-acts','P3');rPillarOI('p3-oi','Pillar 3');
+}
+
+function rP4(){
+  const wmtR=D.kpi.find(r=>r.cust==='Walmart');
+  const wmtYtd=wmtR?wmtR.mo.slice(0,4).reduce((a,m)=>a+sv2(m.a),0):0;
+  document.getElementById('p4m').innerHTML=`
+    <div class="mc red"><div class="l">Walmart YTD</div><div class="v">${f$(wmtYtd)}</div><div class="s">Must-hit: $4,179,972 · 6 SKUs</div></div>
+    <div class="mc red"><div class="l">April Load-In Gap</div><div class="v">-$591,344</div><div class="s">Root cause: Sleep + Heart late</div></div>
+    <div class="mc amber"><div class="l">EAT Routes Revised</div><div class="v">${f$(778744)}</div><div class="s">Was ${f$(1352456)} · Q2 near-zero</div></div>
+    <div class="mc amber"><div class="l">iHerb April</div><div class="v">$3,605</div><div class="s">vs. $53,913 forecast — 93% miss</div></div>`;
+  const wmtRows=wmtR?wmtR.mo.map((m,i)=>{
+    const g=m.a>0&&m.f>0?m.a-m.f:null,ridx=D.kpi.indexOf(wmtR)+2;
+    return`<tr><td>${MOS[i]}</td><td><input class="ei" type="number" value="${m.a||''}" placeholder="—" onchange="updKPICell(${D.kpi.indexOf(wmtR)},${i},'a',+this.value||0,this,${ridx},${7+i*3})"></td><td style="color:#aaa">${m.f>0?f$(m.f):'—'}</td><td style="color:${g!=null?(g>=0?'#27ae60':'#c0392b'):'#ccc'};font-weight:700">${g!=null?f$(g):'—'}</td></tr>`;
+  }).join(''):' ';
+  document.getElementById('p4-wmt').innerHTML=`
+    <thead><tr><th>Month</th><th>Actual ✏</th><th>Forecast</th><th>vs. Forecast</th></tr></thead>
+    <tbody>${wmtRows}
+    <tr class="tot"><td>YTD</td><td>${f$(wmtYtd)}</td><td>${f$(wmtR?.mo.slice(0,4).reduce((a,m)=>a+sv2(m.f),0))}</td><td style="color:#c0392b;font-weight:700">${f$(wmtYtd-(wmtR?.mo.slice(0,4).reduce((a,m)=>a+sv2(m.f),0)||0))}</td></tr>
+    </tbody>`;
+  const b2bRows=D.kpi.filter(r=>['Vitamin Shoppe','Vegas Discount','Muscle Foods','Sport Life','ERA Distribution (Mexico)','EAT Routes (Middle East)','PEAK (Canada)','iHerb','OTHER Specialty/Dist/Intl'].includes(r.cust));
+  document.getElementById('p4-b2b').innerHTML=`
+    <thead><tr><th>Customer</th><th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>YTD</th><th>Must-Hit</th><th>Pace%</th></tr></thead>
+    <tbody>${b2bRows.map(r=>{
+      const ytd=r.mo.slice(0,4).reduce((a,m)=>a+sv2(m.a),0),pace=r.mh>0?ytd/(r.mh*YR)*100:null,ridx=D.kpi.indexOf(r)+2;
+      return`<tr><td style="white-space:nowrap">${r.cust}</td>${r.mo.slice(0,4).map((m,i)=>`<td><input class="ei" type="number" value="${m.a||''}" placeholder="—" onchange="updKPICell(${D.kpi.indexOf(r)},${i},'a',+this.value||0,this,${ridx},${7+i*3})" style="width:80px"></td>`).join('')}<td style="font-weight:700">${f$(ytd)}</td><td>${f$(r.mh)}</td><td style="color:${pace!=null?(pace>=100?'#27ae60':pace>=80?'#ca6f1e':'#c0392b'):'#ccc'};font-weight:700">${pace!=null?pace.toFixed(1)+'%':'—'}</td></tr>`;}).join('')}</tbody>`;
+  document.getElementById('p4-ret').innerHTML=`<div style="display:grid;gap:7px">${[
+    {r:'Walmart',st:'ACTIVE',d:'6 SKUs live. Root cause confirmed: Sleep + Heart shipped later. $280K vs. $871K forecast (-$591K). All 6 must hit ≥3.5 U/S/W velocity.',c:'#2471a3'},
+    {r:"Sam's Club",st:'PENDING',d:'Outcome of Apr 17–20 meeting. Timeline to first PO? SKU format? Owner: Ops/Sales.',c:'#aaa'},
+    {r:'Sprouts',st:'IN PROGRESS',d:'Virtual 1-on-1 with Hannah (buyer) in 2 weeks. Load-in windows: Oct/Dec 2026 or Feb 2027.',c:'#27ae60'},
+    {r:'Whole Foods',st:'GATED',d:'June 23 hard decision. Cognitive creatine exclusive. Sell-in deck by June 10.',c:'#ca6f1e'},
+    {r:"MOM's Organic",st:'PENDING',d:'June decision. May meeting follow-up. Prep slotting + shelf data.',c:'#aaa'},
+    {r:'NGVC',st:'IN PROGRESS',d:'Samples received. June decision. Prepare broad-line sell-in sheet.',c:'#27ae60'},
+    {r:'Erewhon / Lazy Acres / New Leaf',st:'CRITICAL',d:'Ship finished Longevity line samples THIS WEEK. Gates SoCal UNFI Mira Vista DC opening. Must arrive May.',c:'#c0392b'},
+    {r:'UNFI Mira Vista DC',st:'GATED',d:'Build margin model once DC is confirmed open. Owner: Greg/Finance. Due: May 2026.',c:'#ca6f1e'}
+  ].map(r=>`<div style="display:grid;grid-template-columns:160px 60px 1fr;gap:10px;align-items:center;padding:9px;border:.5px solid #ddd;border-radius:7px;border-left:3px solid ${r.c}"><div style="font-size:11px;font-weight:700">${r.r}</div><span class="b" style="background:${r.c}20;color:${r.c}">${r.st}</span><div style="font-size:11px;color:#666">${r.d}</div></div>`).join('')}</div>`;
+  rPillarActions('p4-acts','P4');rPillarOI('p4-oi','Pillar 4');
+}
+
+function rPillarActions(elId,pl){
+  const all=Object.values(D.actions).flat();
+  const items=all.filter(x=>x.pl===pl&&x.st!=='Complete');
+  const el=document.getElementById(elId);if(!el)return;
+  if(!items.length){el.innerHTML='<div style="color:#ccc;font-size:11px;padding:6px">No open action items for this pillar.</div>';return}
+  el.innerHTML=items.map(item=>{
+    const od=isOD(item.due),st=od?'Overdue':item.st,sc=st==='Overdue'?'sp-ov':st==='In Progress'?'sp-p':'sp-o';
+    const dept=Object.entries(D.actions).find(([,a])=>a.includes(item))?.[0]||'';
+    const allFlat=Object.values(D.actions).flat(),sr=allFlat.indexOf(item)+2;
+    return`<div class="arow">
+      <input type="checkbox" onchange="togAct('${dept}',this.checked,'${item.owner}','${item.due}',${sr},this)">
+      <span style="font-size:11px">${item.item}</span>
+      <div style="display:flex;align-items:center;gap:3px"><div class="oci">${item.ini}</div><span style="font-size:9px;color:#aaa">${item.owner.split(' ')[0]}</span></div>
+      <span style="font-size:10px;color:${od?'#c0392b':'#aaa'};white-space:nowrap">${fDate(item.due)}</span>
+      <span class="srcb">${item.src}</span>
+      <span class="sp ${sc}">${st}</span>
+    </div>`;}).join('');
+}
+
+function rPillarOI(elId,plPfx){
+  const items=D.openItems.filter(x=>!x.res&&x.pl.includes(plPfx));
+  const el=document.getElementById(elId);if(!el)return;
+  if(!items.length){el.innerHTML='<div style="color:#ccc;font-size:11px;padding:6px">No open items for this pillar.</div>';return}
+  el.innerHTML=`<table class="oit"><thead><tr><th>Priority</th><th>Item</th><th>Owner</th><th>Due</th><th></th></tr></thead>
+    <tbody>${items.map(item=>{
+      const idx=D.openItems.indexOf(item),sr=idx+2;
+      return`<tr><td><span class="b ${item.pr==='CRITICAL'?'br':item.pr==='HIGH'?'ba':'bgy'}">${item.pr}</span></td>
+        <td style="font-size:11px;max-width:280px">${item.item}</td>
+        <td style="font-size:10px;white-space:nowrap">${item.owner}</td>
+        <td style="font-size:10px;white-space:nowrap">${item.due}</td>
+        <td><button class="rbtn" onclick="resolveItem(${idx},${sr})">Resolve</button></td>
+      </tr>`;}).join('')}</tbody></table>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// AI PARSER
+// ═══════════════════════════════════════════════════════════════
+async function runAI(){
+  const text=document.getElementById('ai-in').value.trim();if(!text)return;
+  const btn=document.getElementById('pbtn');btn.disabled=true;btn.textContent='Parsing...';
+  document.getElementById('ai-out').innerHTML='';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',max_tokens:1000,
+      system:'You are an open items extractor for the Revive MD SGM. Extract every action item, open question, decision pending, or flagged risk. Output a JSON array: [{"item":string,"owner":string,"due":string,"priority":"CRITICAL"|"HIGH"|"MEDIUM","pillar":"Pillar 1 — DTC"|"Pillar 2 — Dr. Khan"|"Pillar 3 — Innovation"|"Pillar 4 — FDM"|"All Pillars","source":string}]. Actionable items only. Pillar logic: DTC/Amazon/TikTok/iHerb = Pillar 1, Khan/launch/production/Catalyst = Pillar 2, gummies/innovation/R&D/mold = Pillar 3, Walmart/retail/FDM/Sprouts/WF/international/EAT/ERA/PEAK = Pillar 4. Respond valid JSON only.',
+      messages:[{role:'user',content:text}]
+    })});
+    const d=await r.json();
+    const raw=d.content.filter(c=>c.type==='text').map(c=>c.text).join('');
+    const parsed=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    const ds=new Date().toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'numeric'});
+    for(const p of parsed){
+      const newItem={pr:p.priority,item:p.item,owner:p.owner,due:p.due,pl:p.pillar||'All Pillars',src:p.source||'AI Parser',res:false,isNew:true,addedDate:ds};
+      D.openItems.unshift(newItem);
+      await appendRow('Open_Items',[p.priority,p.item,p.owner,p.due,p.pillar||'All Pillars',p.source||'AI Parser','FALSE',ds]);
+    }
+    renderT4();
+    document.getElementById('ai-out').innerHTML=`<div style="margin-top:6px;font-size:11px;color:#27ae60;font-weight:700">${parsed.length} item${parsed.length!==1?'s':''} parsed, tagged to pillars, and saved to Google Sheet.</div>`;
+  }catch(e){
+    document.getElementById('ai-out').innerHTML=`<div class="warnbox">Parse error: ${e.message}</div>`;
+  }
+  btn.disabled=false;btn.textContent='Parse & Add Items →';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// OFFLINE DEFAULTS
+// ═══════════════════════════════════════════════════════════════
+function loadOfflineDefaults(){
+  // Populate with base data so dashboard renders without sheet connection
+  D.kpi=[{grp:'SUMMARY',cust:'TOTAL Net Sales',cm1:null,mh:20427941,fy25:12766932,pl:'sum',mo:[{a:1113606,f:1148652,ly:813467},{a:1037888,f:1100652,ly:739356},{a:1288531,f:1421973,ly:1162627},{a:830171,f:2021687,ly:955048},{a:0,f:1258168,ly:1108113},{a:0,f:1868533,ly:1350359},{a:0,f:1799923,ly:1198998},{a:0,f:1612144,ly:1001395},{a:0,f:1769891,ly:1102747},{a:0,f:1827426,ly:1179019},{a:0,f:2289892,ly:1350874},{a:0,f:1925323,ly:804930}]}];
+  D.dtc=[{mo:'Jan',conf:true,sp:74500,fcstRev:300000,rev:250398,merTgt:0,ly:290038},{mo:'Feb',conf:true,sp:83100,fcstRev:300000,rev:263087,merTgt:0,ly:299320},{mo:'Mar',conf:true,sp:50800,fcstRev:300000,rev:246939,merTgt:0,ly:366688},{mo:'Apr',conf:false,sp:50000,fcstRev:300000,rev:300000,merTgt:6.0,ly:345050},{mo:'May',conf:false,sp:57500,fcstRev:301875,rev:301875,merTgt:5.25,ly:325623},{mo:'Jun',conf:false,sp:66100,fcstRev:297450,rev:297450,merTgt:4.5,ly:250486},{mo:'Jul',conf:false,sp:76000,fcstRev:285000,rev:285000,merTgt:3.75,ly:382692},{mo:'Aug',conf:false,sp:87400,fcstRev:262200,rev:262200,merTgt:3.0,ly:251662},{mo:'Sep',conf:false,sp:100500,fcstRev:301500,rev:301500,merTgt:3.0,ly:257376},{mo:'Oct',conf:false,sp:115600,fcstRev:346800,rev:346800,merTgt:3.0,ly:226808},{mo:'Nov',conf:false,sp:132900,fcstRev:797400,rev:797400,merTgt:6.0,ly:417583},{mo:'Dec',conf:false,sp:152800,fcstRev:764000,rev:764000,merTgt:5.0,ly:230382}];
+  D.amz=[{mo:'Jan',conf:true,fcst:480000,act:484144,ly:195563,adB:96000,tTgt:20,tAct:18.33},{mo:'Feb',conf:true,fcst:480000,act:493466,ly:157703,adB:96000,tTgt:20,tAct:18.19},{mo:'Mar',conf:true,fcst:466000,act:558285,ly:230101,adB:79220,tTgt:17,tAct:19.08},{mo:'Apr',conf:false,fcst:498000,act:null,ly:260246,adB:89640,tTgt:18,tAct:null},{mo:'May',conf:false,fcst:499357,act:null,ly:299637,adB:89884,tTgt:18,tAct:null},{mo:'Jun',conf:false,fcst:552317,act:null,ly:307370,adB:121510,tTgt:22,tAct:null},{mo:'Jul',conf:false,fcst:516272,act:null,ly:364585,adB:92929,tTgt:18,tAct:null},{mo:'Aug',conf:false,fcst:530447,act:null,ly:377261,adB:95480,tTgt:18,tAct:null},{mo:'Sep',conf:false,fcst:544622,act:null,ly:369217,adB:98032,tTgt:18,tAct:null},{mo:'Oct',conf:false,fcst:613742,act:null,ly:438214,adB:122748,tTgt:20,tAct:null},{mo:'Nov',conf:false,fcst:610664,act:null,ly:405908,adB:122133,tTgt:20,tAct:null},{mo:'Dec',conf:false,fcst:576392,act:null,ly:400000,adB:80695,tTgt:14,tAct:null}];
+  D.dtcKpi=[{kpi:'CAC (blended)',q1:'$88.24',q2t:'$80',q2a:'',q4t:'$70'},{kpi:'CVR (site-wide)',q1:'4.18%',q2t:'4.3%',q2a:'',q4t:'4.8%'},{kpi:'MER',q1:'3.65x',q2t:'5.25x',q2a:'',q4t:'4.7x'},{kpi:'Subscription Rate',q1:'34.1%',q2t:'38%',q2a:'',q4t:'45%'}];
+  D.khan=[{sku:'Creatine +HMB',ch:'Amazon',m1t:4999,m1a:null,m2t:14997,m2a:null},{sku:'Creatine +HMB',ch:'DTC / TikTok',m1t:4999,m1a:null,m2t:14997,m2a:null},{sku:'Creatine +HMB',ch:'All Other B2B',m1t:8996,m1a:null,m2t:8996,m2a:null},{sku:'Longevity Core',ch:'Amazon',m1t:7499,m1a:null,m2t:22497,m2a:null},{sku:'Longevity Core',ch:'DTC / TikTok',m1t:7499,m1a:null,m2t:22497,m2a:null},{sku:'Longevity Core',ch:'All Other B2B',m1t:3369,m1a:null,m2t:6738,m2a:null},{sku:'Longevity Restore',ch:'Amazon',m1t:9999,m1a:null,m2t:29997,m2a:null},{sku:'Longevity Restore',ch:'DTC / TikTok',m1t:9999,m1a:null,m2t:29997,m2a:null},{sku:'Longevity Restore',ch:'All Other B2B',m1t:4499,m1a:null,m2t:8998,m2a:null}];
+  D.amzW={rev:136960,revQ2t:119200,tacos:15.38,cvr:40.14,org:60.3,orgT:55,bb:91.01,bbT:95,nc:1212,ncT:1000,roasB:2.58,roasD:4.23};
+  D.flags=[{id:1,sev:'CRITICAL',title:'Walmart April Load-In Gap',curr:280000,tgt:871344,gap:-591344,gapPct:-67.9,owner:'Ryan / Sergio / Broker',due:'Before Q2 locked',pl:'P4',closed:false},{id:2,sev:'CRITICAL',title:'DTC Traffic Decline',curr:29068,tgt:50000,gap:-20932,gapPct:-41.9,owner:'Miguel / Kelly Arnold',due:'May 1',pl:'P1',closed:false},{id:3,sev:'CRITICAL',title:'iHerb April Miss',curr:3605,tgt:53913,gap:-50308,gapPct:-93.3,owner:'Ryan / Sales',due:'Before April close',pl:'P1',closed:false},{id:4,sev:'HIGH',title:'EAT Routes Revision',curr:778744,tgt:1352456,gap:-573712,gapPct:-42.4,owner:'Greg / Finance',due:'Apr 17',pl:'P4',closed:false},{id:5,sev:'HIGH',title:'Dr. Khan Production Risk',curr:0,tgt:61858,gap:-61858,gapPct:-100,owner:'Gabe / Catalyst',due:'This week',pl:'P2',closed:false},{id:6,sev:'HIGH',title:'Cortisol ASIN — 132% ACoS',curr:0,tgt:0,gap:0,owner:'Matt Jansen',due:'This week',pl:'P1',closed:false},{id:7,sev:'HIGH',title:'Mag Gummies CM1 Unconfirmed',curr:0,tgt:0,gap:0,owner:'Dom Kuza / Greg',due:'Post-Gummy Works',pl:'P3',closed:false}];
+  D.actions={Marketing:[],Sales:[],Operations:[],Finance:[],Ownership:[]};
+  D.openItems=[];
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER ALL
+// ═══════════════════════════════════════════════════════════════
+function rAll(){
+  rT0();renderKPITbl();
+  rDTCtbl('dtc-tbl');rAMZtbl('amz-tbl');rKHANtbl('khan-tbl');
+  rDTCKPItbl();rAMZwkpi('amz-wkpi');
+  rP1();rP2();rP3();rP4();
+  rT2();renderT3();renderT4();
+}
+</script>
+</body>
+</html>
